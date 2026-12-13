@@ -37,3 +37,10 @@ export const LAB_STEPS: Array<{
 export function getShiftLabel(shift: ClassShift): string {
   return shift === 'MANHA' ? 'Manhã' : 'Noite';
 }
+
+export function getRepoForShift(shift: ClassShift): { owner: string; repo: string } {
+  return {
+    owner: 'uepb-es-projetos',
+    repo: shift === 'MANHA' ? 'UMLLab-LabES1-Manha' : 'UMLLab-LabES1-Noite',
+  };
+}

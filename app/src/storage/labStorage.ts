@@ -350,7 +350,7 @@ export async function encodeWorkspaceShareHash(workspace: UmlLabWorkspace): Prom
  * Decodifica um hash ou URL contendo #dados=... para um UmlLabWorkspace validado.
  */
 export async function decodeWorkspaceShareHash(hashOrUrl: string): Promise<UmlLabWorkspace | null> {
-  const match = hashOrUrl.match(/(?:^|[#&])dados=([zu]):([A-Za-z0-9\-_]+)/);
+  const match = hashOrUrl.match(/(?:^|[#&\s])dados=([zu]):([A-Za-z0-9\-_]+)/);
   if (!match) return null;
 
   const mode = match[1];

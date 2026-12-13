@@ -5,7 +5,7 @@ import {
   Download,
   FileText,
   RefreshCw,
-  Users,
+  UploadCloud,
 } from 'lucide-react';
 import { UseCaseSvg } from '../diagrams/UseCaseSvg';
 import { ClassSvg } from '../diagrams/ClassSvg';
@@ -23,14 +23,18 @@ interface DeliveryPageProps {
   onUpdateReflection?: (patch: Partial<FinalReflection>) => void;
   onUpdateClassroomUrl?: (url: string) => void;
   onReviewActivity: () => void;
-  onOpenCollaboration?: () => void;
+  onPublishToGitHub?: () => void;
+  onSyncFromGitHub?: () => void;
+  syncing?: boolean;
 }
 
 export const DeliveryPage: React.FC<DeliveryPageProps> = ({
   workspace,
   issues,
   onReviewActivity,
-  onOpenCollaboration,
+  onPublishToGitHub,
+  onSyncFromGitHub,
+  syncing = false,
 }) => {
   const ucSvgRef = useRef<SVGSVGElement>(null);
   const clsSvgRef = useRef<SVGSVGElement>(null);
@@ -154,14 +158,26 @@ export const DeliveryPage: React.FC<DeliveryPageProps> = ({
             Revisar atividade
           </button>
 
-          {onOpenCollaboration && (
+          {onPublishToGitHub && (
             <button
               type="button"
-              onClick={onOpenCollaboration}
+              onClick={onPublishToGitHub}
               className="inline-flex items-center gap-1.5 rounded border border-[#9E1B22] bg-[#FEF2F2] px-4 py-2.5 text-xs font-semibold text-[#9E1B22] hover:bg-[#9E1B22] hover:text-white transition"
             >
-              <Users className="h-4 w-4" />
-              Juntar partes da equipe / Compartilhar
+              <UploadCloud className="h-4 w-4" />
+              Publicar para a Equipe (GitHub)
+            </button>
+          )}
+
+          {onSyncFromGitHub && (
+            <button
+              type="button"
+              onClick={onSyncFromGitHub}
+              disabled={syncing}
+              className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+            >
+              <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
+              {syncing ? 'Sincronizando...' : 'Atualizar da Equipe'}
             </button>
           )}
         </div>

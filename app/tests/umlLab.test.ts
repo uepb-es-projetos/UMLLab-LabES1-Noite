@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   createEmptyWorkspace,
   decodeWorkspaceShareHash,
@@ -7,6 +7,7 @@ import {
   importWorkspaceBackup,
   mergeWorkspaces,
 } from '../src/storage/labStorage';
+import { buildSyncIssueUrl, fetchTeamSyncFromGitHub } from '../src/storage/githubSync';
 import { buildUmlPdfFileName } from '../src/reports/umlPdfGenerator';
 import { validateWorkspace } from '../src/validation/structuralValidator';
 
@@ -115,5 +116,49 @@ describe('UML Lab — Validações, Storage e PDF por Equipe', () => {
     expect(decoded).not.toBeNull();
     expect(decoded?.identification.teamName).toBe('E1 · ConectaPro');
     expect(decoded?.useCaseLab.actors[0]?.name).toBe('Candidato');
+  });
+
+  it('gera link de issue do GitHub e mescla envios de múltiplos integrantes', async () => {
+    const ws1 = createEmptyWorkspace('MANHA');
+    ws1.useCaseLab.actors = [{ id: 'a1', name: 'Candidato' }];
+    const { url, bodyText } = await buildSyncIssueUrl('MANHA', 'E1', 'ConectaPro', ws1);
+    expect(url).toContain('github.com/uepb-es-projetos/UMLLab-LabES1-Manha/issues/new');
+
+    const ws2 = createEmptyWorkspace('MANHA');
+    ws2.classLab.classes = [{ id: 'c1', name: 'Vaga', attributes: [], methods: [] }];
+    const { bodyText: bodyText2 } = await buildSyncIssueUrl('MANHA', 'E1', 'ConectaPro', ws2);
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [
+        {
+          number: 1,
+          title: '[UML E1] Atualização — ConectaPro',
+          body: bodyText,
+          created_at: '2026-12-13T10:00:00Z',
+          updated_at: '2026-12-13T10:00:00Z',
+          user: { login: 'erika' },
+          labels: [{ name: 'uml-sync' }, { name: 'E1' }],
+        },
+        {
+          number: 2,
+          title: '[UML E1] Atualização — ConectaPro',
+          body: bodyText2,
+          created_at: '2026-12-13T10:05:00Z',
+          updated_at: '2026-12-13T10:05:00Z',
+          user: { login: 'alexander' },
+          labels: [{ name: 'uml-sync' }, { name: 'E1' }],
+        },
+      ],
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await fetchTeamSyncFromGitHub('MANHA', 'E1');
+    expect(result.contributionsCount).toBe(2);
+    expect(result.contributors).toEqual(['erika', 'alexander']);
+    expect(result.syncedWorkspace?.useCaseLab.actors).toHaveLength(1);
+    expect(result.syncedWorkspace?.classLab.classes).toHaveLength(1);
+
+    vi.unstubAllGlobals();
   });
 });

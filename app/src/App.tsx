@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
-import { RotateCcw, AlertTriangle, ArrowLeft, Users } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { RotateCcw, AlertTriangle, ArrowLeft, RefreshCw, UploadCloud } from 'lucide-react';
 import { ACADEMIC_CONFIG, getShiftLabel, LAB_STEPS } from './config/academic';
 import { ACTIVE_SHIFT, getTeamsForShift, type ClassTeamInfo } from './config/teams';
-import { TeamCollaborationModal } from './components/TeamCollaborationModal';
 import { ProjectsDirectoryPage } from './pages/ProjectsDirectoryPage';
 import { IdentificationStep } from './pages/IdentificationStep';
 import { Lab01UseCasePage } from './pages/Lab01UseCasePage';
@@ -13,10 +12,14 @@ import { DeliveryPage } from './pages/DeliveryPage';
 import {
   clearWorkspace,
   createId,
-  decodeWorkspaceShareHash,
   loadWorkspace,
+  mergeWorkspaces,
   saveWorkspace,
 } from './storage/labStorage';
+import {
+  buildSyncIssueUrl,
+  fetchTeamSyncFromGitHub,
+} from './storage/githubSync';
 import type { LabStepId, UmlLabWorkspace } from './types/uml';
 import { validateWorkspace } from './validation/structuralValidator';
 
@@ -49,9 +52,13 @@ export function App() {
     loadWorkspace(scopeKey, ACTIVE_SHIFT, activeTeam ?? undefined),
   );
   const [confirmReset, setConfirmReset] = useState(false);
-  const [collabOpen, setCollabOpen] = useState(false);
-  const [incomingWorkspace, setIncomingWorkspace] = useState<UmlLabWorkspace | null>(null);
-  const [collabFeedback, setCollabFeedback] = useState('');
+  const [syncing, setSyncing] = useState(false);
+  const [syncInfo, setSyncInfo] = useState<{ count: number; contributors: string[] }>({
+    count: 0,
+    contributors: [],
+  });
+  const [syncBanner, setSyncBanner] = useState('');
+  const pendingPublishRef = useRef(false);
 
   useEffect(() => {
     if (activeTeam) {
@@ -59,36 +66,78 @@ export function App() {
     }
   }, [workspace, scopeKey, activeTeam]);
 
-  useEffect(() => {
-    const checkShareHash = async () => {
-      if (!window.location.hash || !window.location.hash.includes('dados=')) return;
+  const handleSyncFromGitHub = useCallback(
+    async (showMessage = false) => {
+      if (!activeTeam) return;
+      setSyncing(true);
       try {
-        const decoded = await decodeWorkspaceShareHash(window.location.hash);
-        if (decoded) {
-          if (!selectedTeamId && decoded.identification?.registration) {
-            const matched = teams.find(
-              (t) => t.id.toUpperCase() === decoded.identification.registration.toUpperCase(),
+        const result = await fetchTeamSyncFromGitHub(ACTIVE_SHIFT, activeTeam.id);
+        setSyncInfo({ count: result.contributionsCount, contributors: result.contributors });
+        if (result.syncedWorkspace) {
+          setWorkspace((prev) => mergeWorkspaces(prev, result.syncedWorkspace!));
+          if (showMessage) {
+            setSyncBanner(
+              `Sincronizado com o GitHub (${result.contributionsCount} envio(s) da equipe).`,
             );
-            if (matched) {
-              setSelectedTeamId(matched.id);
-              setWorkspace(loadWorkspace(`${ACTIVE_SHIFT}_${matched.id}`, ACTIVE_SHIFT, matched));
-            }
           }
-          setIncomingWorkspace(decoded);
-          setCollabOpen(true);
-          const cleanUrl = new URL(window.location.href);
-          cleanUrl.hash = '';
-          window.history.replaceState({}, '', cleanUrl.toString());
+        } else if (showMessage) {
+          setSyncBanner('Nenhum envio encontrado no GitHub para esta equipe ainda.');
         }
       } catch {
-        // Ignora hash malformado
+        if (showMessage) {
+          setSyncBanner('Não foi possível consultar o GitHub agora. Tente novamente em instantes.');
+        }
+      } finally {
+        setSyncing(false);
+      }
+    },
+    [activeTeam],
+  );
+
+  useEffect(() => {
+    if (activeTeam) {
+      void handleSyncFromGitHub(false);
+    } else {
+      setSyncInfo({ count: 0, contributors: [] });
+    }
+  }, [activeTeam, handleSyncFromGitHub]);
+
+  useEffect(() => {
+    const onFocus = () => {
+      if (pendingPublishRef.current && activeTeam) {
+        pendingPublishRef.current = false;
+        window.setTimeout(() => {
+          void handleSyncFromGitHub(true);
+        }, 1200);
       }
     };
-    void checkShareHash();
-    const onHashChange = () => void checkShareHash();
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, [teams, selectedTeamId]);
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [activeTeam, handleSyncFromGitHub]);
+
+  const handlePublishToGitHub = async () => {
+    if (!activeTeam) return;
+    const { url, bodyText, truncated } = await buildSyncIssueUrl(
+      ACTIVE_SHIFT,
+      activeTeam.id,
+      activeTeam.name,
+      workspace,
+    );
+    if (truncated) {
+      try {
+        await navigator.clipboard.writeText(bodyText);
+      } catch {
+        // Ignora caso clipboard não esteja disponível
+      }
+    }
+    pendingPublishRef.current = true;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    setSyncBanner(
+      truncated
+        ? 'Dados copiados! Cole na aba do GitHub que abriu, clique em "Create" e depois volte aqui.'
+        : 'Aba do GitHub aberta! Clique em "Create" (ou "Submit new issue") no GitHub para salvar para toda a equipe.',
+    );
+  };
 
   useEffect(() => {
     const onPopState = () => {
@@ -164,16 +213,56 @@ export function App() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-2.5 text-xs">
             {activeTeam && (
               <>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded border px-2 py-1 text-[11px] font-medium ${
+                    syncInfo.count > 0
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                      : 'border-slate-200 bg-slate-50 text-slate-600'
+                  }`}
+                  title={
+                    syncInfo.contributors.length > 0
+                      ? `Contribuições de: ${syncInfo.contributors.map((u) => `@${u}`).join(', ')}`
+                      : 'Sincronização automática via GitHub Issues'
+                  }
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      syncing
+                        ? 'bg-amber-500 animate-pulse'
+                        : syncInfo.count > 0
+                          ? 'bg-emerald-600'
+                          : 'bg-slate-400'
+                    }`}
+                  />
+                  {syncing
+                    ? 'Sincronizando...'
+                    : syncInfo.count > 0
+                      ? `GitHub: ${syncInfo.count} envio(s)`
+                      : 'GitHub: sem envios'}
+                </span>
+
                 <button
                   type="button"
-                  onClick={() => setCollabOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded border border-[#9E1B22] bg-[#FEF2F2] px-2.5 py-1 font-semibold text-[#9E1B22] hover:bg-[#9E1B22] hover:text-white transition"
+                  onClick={() => void handleSyncFromGitHub(true)}
+                  disabled={syncing}
+                  className="inline-flex items-center gap-1 rounded border border-[#CBD5E1] bg-white px-2.5 py-1 font-semibold text-[#0F172A] hover:bg-slate-50 disabled:opacity-50"
                 >
-                  <Users className="h-3.5 w-3.5" /> Compartilhar / Mesclar
+                  <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
+                  Atualizar
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => void handlePublishToGitHub()}
+                  className="inline-flex items-center gap-1.5 rounded bg-[#9E1B22] px-2.5 py-1 font-semibold text-white hover:bg-[#7E1218] transition"
+                >
+                  <UploadCloud className="h-3.5 w-3.5" />
+                  Salvar no GitHub
+                </button>
+
                 <span className="text-[#CBD5E1]">|</span>
                 <button
                   type="button"
@@ -236,12 +325,12 @@ export function App() {
 
       {/* Conteúdo Principal */}
       <main className="flex-1 mx-auto w-full max-w-[1200px] px-5 py-6">
-        {collabFeedback && (
+        {syncBanner && (
           <div className="mb-4 flex items-center justify-between rounded border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-800">
-            <span>{collabFeedback}</span>
+            <span>{syncBanner}</span>
             <button
               type="button"
-              onClick={() => setCollabFeedback('')}
+              onClick={() => setSyncBanner('')}
               className="text-emerald-700 hover:underline"
             >
               Fechar
@@ -418,7 +507,9 @@ export function App() {
                   setWorkspace((prev) => ({ ...prev, classroomUrl }))
                 }
                 onReviewActivity={() => goToStep('lab-01')}
-                onOpenCollaboration={() => setCollabOpen(true)}
+                onPublishToGitHub={() => void handlePublishToGitHub()}
+                onSyncFromGitHub={() => void handleSyncFromGitHub(true)}
+                syncing={syncing}
               />
             )}
           </>
@@ -437,20 +528,6 @@ export function App() {
           </div>
         </div>
       </footer>
-
-      {/* Modal de Colaboração em Equipe */}
-      <TeamCollaborationModal
-        open={collabOpen}
-        onClose={() => setCollabOpen(false)}
-        workspace={workspace}
-        incomingWorkspace={incomingWorkspace}
-        onSetIncoming={setIncomingWorkspace}
-        onApplyWorkspace={(next, message) => {
-          setWorkspace(next);
-          setCollabFeedback(message);
-          window.setTimeout(() => setCollabFeedback(''), 6000);
-        }}
-      />
 
       {/* Modal de Confirmação de Reinício */}
       {confirmReset && (
