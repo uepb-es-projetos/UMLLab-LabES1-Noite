@@ -10,7 +10,7 @@ export interface ClassTeamInfo {
   preloadedRequirements?: ProjectRequirement[];
 }
 
-export const ACTIVE_SHIFT: ClassShift = 'MANHA';
+export const ACTIVE_SHIFT: ClassShift = 'NOITE';
 
 export const TEAMS_BY_SHIFT: Record<ClassShift, ClassTeamInfo[]> = {
   MANHA: [

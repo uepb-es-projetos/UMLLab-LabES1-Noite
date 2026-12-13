@@ -1,29 +1,29 @@
-# UML Lab — Laboratório de Engenharia de Software I (UEPB) · Turma da Manhã
+# UML Lab — Laboratório de Engenharia de Software I (UEPB) · Turma da Noite
 
 Plataforma interativa de modelagem UML para os projetos da disciplina **Laboratório de Engenharia de Software I** (Universidade Estadual da Paraíba · Campus VII).
 
-- **Painel online (Turma da Manhã):** [https://uepb-es-projetos.github.io/UMLLab-LabES1-Manha/](https://uepb-es-projetos.github.io/UMLLab-LabES1-Manha/)
+- **Painel online (Turma da Noite):** [https://uepb-es-projetos.github.io/UMLLab-LabES1-Noite/](https://uepb-es-projetos.github.io/UMLLab-LabES1-Noite/)
 
 ---
 
-## Acesso Rápido por Equipe (Turma da Manhã)
+## Acesso Rápido por Equipe (Turma da Noite)
 
-1. **E1 · ConectaPro:** [Acessar UML da Equipe E1](https://uepb-es-projetos.github.io/UMLLab-LabES1-Manha/?equipe=E1)
-   - **PO:** Alexander Gabriel da Silva Nascimento
-   - **Integrantes:** Alexander Gabriel (PO), Erika Tainá (UX), Lorranny Keylla (UX), Lucas Medeiros (Requisitos), Marina Pereira (Qualidade e Doc), Zaqueu Dos Santos (Qualidade e Doc)
+1. **E1 · Sertão Ágil:** [Acessar UML da Equipe E1](https://uepb-es-projetos.github.io/UMLLab-LabES1-Noite/?equipe=E1)
+   - **PO:** Amélia de Morais Queiroes
+   - **Integrantes:** Amélia de Morais Queiroes (PO), Lorena dos Santos Tavares (Requisitos e UX), Luka Yuri Gomes Tavares (Requisitos e UX), Marcos Vinicios Alves Farias (Qualidade e Doc), Stephany Galvão de Oliveira (Qualidade e Doc)
 
-2. **E2 · Veil:** [Acessar UML da Equipe E2](https://uepb-es-projetos.github.io/UMLLab-LabES1-Manha/?equipe=E2)
-   - **PO:** Jhulia Medeiros de Queiroz
-   - **Integrantes:** Jhulia Medeiros (PO), Alessandro Viana (Requisitos e UX), Laryssa Albuquerque (Requisitos e UX), Bárbara Alves (Qualidade e Doc), Davi Argemiro (Qualidade e Doc), Rafaela Bezerra (Qualidade e Doc)
+2. **E2 · DuckTrampos:** [Acessar UML da Equipe E2](https://uepb-es-projetos.github.io/UMLLab-LabES1-Noite/?equipe=E2)
+   - **PO:** Isaque Batista Nobrega e Pedro Ferreira de Lima Neto
+   - **Integrantes:** Isaque Batista Nobrega (PO), Pedro Ferreira de Lima Neto (PO), Mariana Alves de Souza (Requisitos e UX), Raimundo Nobrega De Sousa Segundo (Requisitos e UX), Alice Germano Monteiro (QA), Giovanni Miguel Vieira Lucas Costa (QA)
 
-3. **E3 · ConnectLAB:** [Acessar UML da Equipe E3](https://uepb-es-projetos.github.io/UMLLab-LabES1-Manha/?equipe=E3)
-   - **PO:** Luan Alves do Nascimento
-   - **Integrantes:** Luan Alves (PO), Kayke Ryan (Requisitos e UX), Vilmar Gomes (Requisitos), Dinaldo do Nascimento (Qualidade e Doc), Luís Felipe Gonçalves (Qualidade e Doc)
+3. **E3 · VagaCerta:** [Acessar UML da Equipe E3](https://uepb-es-projetos.github.io/UMLLab-LabES1-Noite/?equipe=E3)
+   - **PO:** Thadeu Alves Lima
+   - **Integrantes:** Thadeu Alves Lima (PO), Brendon Sobral Matias (Requisitos e UX), Fabio de Caldas Batista Filho (Requisitos e UX), Júlio César Morais de Carvalho (Qualidade e Doc), Gustavo Benjamin Carreiro (Qualidade e Doc)
 
-4. **E4 · Conecta Estágio Patos:** [Acessar UML da Equipe E4](https://uepb-es-projetos.github.io/UMLLab-LabES1-Manha/?equipe=E4)
-   - **PO:** Abdon Werner
-   - **Integrantes:** Abdon Werner (PO), Gustavo Barbosa (Requisitos e UX), Filipe Medeiros (Requisitos e UX), Júlio César (Qualidade e Doc), Tarcísio Fontes (Qualidade e Doc)
+4. **E4 · Primeira Oportunidade:** [Acessar UML da Equipe E4](https://uepb-es-projetos.github.io/UMLLab-LabES1-Noite/?equipe=E4)
+   - **PO:** Deivid Mamede
+   - **Integrantes:** Deivid Mamede (PO), Hudson Clementino (UX), Arthur Fernandes (Requisitos), Amanda do Nascimento (Documentação), Lewis Christian (Qualidade)
 
-5. **E5 · ConectaCarreiras:** [Acessar UML da Equipe E5](https://uepb-es-projetos.github.io/UMLLab-LabES1-Manha/?equipe=E5)
-   - **PO:** Marcos Gustavo de Andrade Ferreira
-   - **Integrantes:** Marcos Gustavo (PO e Doc), Alef William (Requisitos e UX), Joel Feitosa (Requisitos e UX), Kayky Gomes (Qualidade e Doc)
+5. **E5 · StarTI:** [Acessar UML da Equipe E5](https://uepb-es-projetos.github.io/UMLLab-LabES1-Noite/?equipe=E5)
+   - **PO:** Pedro Henrique Oliveira Nascimento
+   - **Integrantes:** Pedro Henrique Oliveira Nascimento (PO), Glaubert Emanuel Guedes Furtado (Requisitos e UX), Victor Thadeu Silva Barreto (Scrum Master), Claudio Henrique Almeida da Silva (Qualidade), Guilherme Ferreira Costa (Qualidade), Luis Eduardo Gomes Marculino (Documentação)
